@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { connection } from "next/server";
 
 /**
  * Supabase client for Server Components, Server Actions and Route Handlers.
@@ -16,6 +17,12 @@ export async function createClient() {
     );
   }
 
+  // Supabase's auth client calls Date.now() (token-expiry checks in getClaims,
+  // etc.). Under `cacheComponents` Next flags that as an unstable value if it
+  // runs during a prerender, which can happen once cookies() resolves (e.g.
+  // runtime prefetch). connection() stops prerendering here, so everything
+  // below only ever runs at real request time.
+  await connection();
   const cookieStore = await cookies();
 
   return createServerClient(url, key, {

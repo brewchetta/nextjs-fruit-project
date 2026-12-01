@@ -3,7 +3,7 @@ import { createPublicClient } from "@/lib/supabase/public";
 import type { Fruit, FruitUnit } from "@/types/fruit";
 
 /** A row of the `fruits` table in Supabase (snake_case). */
-type FruitRow = {
+export type FruitRow = {
   id: string;
   slug: string;
   name: string;
@@ -15,10 +15,10 @@ type FruitRow = {
   season: string | null;
 };
 
-const FRUIT_COLUMNS =
+export const FRUIT_COLUMNS =
   "id, slug, name, description, origin, price_cents, unit, in_stock, season";
 
-function toFruit(row: FruitRow): Fruit {
+export function toFruit(row: FruitRow): Fruit {
   return {
     id: row.id,
     slug: row.slug,
