@@ -2,7 +2,7 @@
 
 An online store for selling exotic fruit. Built with **Next.js 16 (App Router) + React 19 + TypeScript**.
 
-**Current state:** only the front page exists. It lists our fruit from **mock data** — there is no database yet (the choice of database is TBD). It is styled with **Tailwind CSS v4** in a deliberate **post-Soviet brutalist** aesthetic (see "Design system" below).
+**Current state:** only the front page exists. It lists our fruit from a **Supabase (Postgres)** database (read-only for now; an admin panel with full CRUD is planned). It is styled with **Tailwind CSS v4** in a deliberate **post-Soviet brutalist** aesthetic (see "Design system" below).
 
 @AGENTS.md
 
@@ -29,16 +29,21 @@ src/
   app/            Routes (App Router). layout.tsx = root layout, page.tsx = front page
   components/     Reusable React components (FruitCard, FruitList)
   lib/            Data access + helpers. The ONLY place that reads data sources
-    fruits.ts       getFruits(): Promise<Fruit[]>  <- swap mock for DB here
+    fruits.ts       getFruits(): Promise<Fruit[]>  (cached, tag "fruits"; maps DB rows -> Fruit)
     format.ts       formatPrice(cents)
-  data/           Mock data only (fruits.ts). Goes away when a DB is added
+    supabase/       Supabase clients: public.ts (cookie-less anon, for cached reads),
+                    server.ts (cookie-aware, for auth'd/admin work)
   types/          Shared TypeScript types (Fruit)
+supabase/
+  migrations/     SQL schema + RLS policies (run in the Supabase SQL Editor)
+  seed.sql        Starter fruit rows
 ```
 
 ## Conventions
 
 - **Server Components by default.** Add `"use client"` only when a component needs state, effects, or browser APIs.
-- **Data access goes through `src/lib/`.** Pages and components must never import from `src/data/` directly. `getFruits()` is async on purpose so replacing mock data with a DB query changes one function body, not its callers.
+- **Data access goes through `src/lib/`.** Pages and components must never query Supabase directly. DB rows are snake_case (`price_cents`); map them to the camelCase `Fruit` type inside `src/lib/`.
+- **`cacheComponents` is on.** Public reads use `"use cache"` + `cacheTag`; admin mutations must call `updateTag("fruits")` so the storefront refreshes. `"use cache"` functions can't read `cookies()`, so use `createPublicClient()` there.
 - **Prices are integer cents** (`priceCents: 899` = $8.99). Format only at display time with `formatPrice`.
 - **Semantic HTML** (`header`, `main`, `section`, `article`, `ul/li`, `dl`, proper heading order) — styling is layered on top of it, not a substitute for it.
 - Use the `@/` import alias (maps to `src/`). Use named exports for components; `page.tsx`/`layout.tsx` use default exports as Next requires.
@@ -58,7 +63,7 @@ The mood is bleak and oppressive: heavy type, hard edges, a concrete world with 
 ## Rules for now
 
 - **Do not add other styling systems or UI libraries** (no CSS modules, component kits, etc.) without asking.
-- **Do not pick or install a database/ORM** until the user decides. Keep the mock layer easy to swap.
+- **Database is Supabase (Postgres).** Don't add an ORM. Only the publishable key lives in this project (`.env.local`, see `.env.example`) — never the secret/service_role key. Row Level Security is the real write protection: schema changes go in a new numbered file under `supabase/migrations/`.
 - Keep scope tight: don't build cart, checkout, auth, search, or detail pages unless asked.
 - Don't commit unless asked.
 
@@ -67,4 +72,5 @@ The mood is bleak and oppressive: heavy type, hard edges, a concrete world with 
 1. ~~Styling~~ (done: Tailwind, brutalist front page)
 2. Product images (add an optional `imageUrl` to `Fruit`)
 3. Fruit detail pages (`/fruit/[slug]`)
-4. Real database behind `src/lib/`
+4. ~~Real database behind `src/lib/`~~ (done: Supabase, read path)
+5. Admin panel: Supabase Auth login + full CRUD on fruits (gated by the `admins` table / `is_admin()` + RLS)

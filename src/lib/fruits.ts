@@ -1,12 +1,57 @@
-import { fruits } from "@/data/fruits";
-import type { Fruit } from "@/types/fruit";
+import { cacheLife, cacheTag } from "next/cache";
+import { createPublicClient } from "@/lib/supabase/public";
+import type { Fruit, FruitUnit } from "@/types/fruit";
+
+/** A row of the `fruits` table in Supabase (snake_case). */
+type FruitRow = {
+  id: string;
+  slug: string;
+  name: string;
+  description: string;
+  origin: string;
+  price_cents: number;
+  unit: FruitUnit;
+  in_stock: boolean;
+  season: string | null;
+};
+
+const FRUIT_COLUMNS =
+  "id, slug, name, description, origin, price_cents, unit, in_stock, season";
+
+function toFruit(row: FruitRow): Fruit {
+  return {
+    id: row.id,
+    slug: row.slug,
+    name: row.name,
+    description: row.description,
+    origin: row.origin,
+    priceCents: row.price_cents,
+    unit: row.unit,
+    inStock: row.in_stock,
+    season: row.season ?? undefined,
+  };
+}
 
 /**
- * Returns every fruit we sell.
+ * Returns every fruit we sell, alphabetically by name.
  *
- * Currently backed by mock data. When a database is chosen, replace the body
- * of this function — the signature (and every caller) stays the same.
+ * Cached and tagged "fruits": admin mutations should call `updateTag("fruits")`
+ * so the storefront reflects changes immediately.
  */
 export async function getFruits(): Promise<Fruit[]> {
-  return fruits;
+  "use cache";
+  cacheTag("fruits");
+  cacheLife("hours");
+
+  const supabase = createPublicClient();
+  const { data, error } = await supabase
+    .from("fruits")
+    .select(FRUIT_COLUMNS)
+    .order("name")
+    .overrideTypes<FruitRow[], { merge: false }>();
+
+  if (error) {
+    throw new Error(`Failed to load fruits: ${error.message}`);
+  }
+  return data.map(toFruit);
 }

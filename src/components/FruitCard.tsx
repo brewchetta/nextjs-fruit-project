@@ -2,7 +2,8 @@ import { formatPrice } from "@/lib/format";
 import type { Fruit } from "@/types/fruit";
 
 export function FruitCard({ fruit }: { fruit: Fruit }) {
-  const itemNumber = fruit.id.padStart(3, "0");
+  // ids are UUIDs now; show a short catalogue code instead of the full id.
+  const itemNumber = fruit.id.slice(0, 8).toUpperCase();
 
   return (
     <article className="group relative flex h-full flex-col gap-5 p-6 hover:bg-soot hover:text-ash">
