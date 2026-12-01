@@ -1,0 +1,101 @@
+@import "tailwindcss";
+
+/*
+ * Design system: post-Soviet brutalism.
+ * Drained palette, hard edges, heavy type, no joy. Keep it this way.
+ */
+@theme inline {
+  --font-display: var(--font-russo);
+  --font-mono: var(--font-plex-mono);
+
+  /* Concrete + soot + one tired red. Nothing saturated. */
+  --color-concrete: #8d8c86;
+  --color-concrete-light: #b3b1a8;
+  --color-concrete-dark: #5c5b57;
+  --color-soot: #121211;
+  --color-ash: #d6d4ca;
+  --color-brick: #8a1c14;
+  --color-hazard: #b39a2e;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-concrete);
+  }
+
+  body {
+    position: relative;
+    isolation: isolate;
+    min-height: 100vh;
+    color: var(--color-soot);
+    font-family: var(--font-mono);
+  }
+
+  /*
+   * Poured concrete. This is ONE full-page layer, not a repeating tile, so
+   * there is no seam where an image ends and starts again. Every image below
+   * is an SVG with no fixed size; `background-size: 100% 100%` makes it
+   * render at the page's own dimensions (the noise is generated in px, so
+   * the grain looks the same at any page size).
+   *
+   * Layers, top to bottom:
+   *  1. horizontal precast panel joints (irregular, deliberately uneven)
+   *  2. top-edge soot / grime        3. pitting (mid-scale)
+   *  4. coarse mottling              5. fine grain
+   */
+  body::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-color: var(--color-concrete);
+    background-image:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25'%3E%3Cg stroke='black' stroke-opacity='.17' stroke-width='3'%3E%3Cline x1='0' y1='640' x2='100%25' y2='640'/%3E%3Cline x1='0' y1='1370' x2='100%25' y2='1370'/%3E%3Cline x1='0' y1='2290' x2='100%25' y2='2290'/%3E%3Cline x1='0' y1='3010' x2='100%25' y2='3010'/%3E%3Cline x1='0' y1='4120' x2='100%25' y2='4120'/%3E%3Cline x1='0' y1='4870' x2='100%25' y2='4870'/%3E%3Cline x1='0' y1='5930' x2='100%25' y2='5930'/%3E%3Cline x1='0' y1='6710' x2='100%25' y2='6710'/%3E%3C/g%3E%3C/svg%3E"),
+      linear-gradient(180deg, rgb(0 0 0 / 0.3), transparent 180px),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25'%3E%3Cfilter id='p' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.035' numOctaves='3' seed='3'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)' opacity='.5'/%3E%3C/svg%3E"),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25'%3E%3Cfilter id='m' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .01' numOctaves='4' seed='7'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)' opacity='.65'/%3E%3C/svg%3E"),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' seed='11'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='.55'/%3E%3C/svg%3E");
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+    background-blend-mode: normal, normal, multiply, overlay, multiply;
+  }
+
+  /*
+   * Vertical panel joints: only from tablet width up. On a phone the cards
+   * fill the width and these lines would run straight through the text.
+   */
+  body::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    display: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25'%3E%3Cg stroke='black' stroke-opacity='.17' stroke-width='3'%3E%3Cline x1='27%25' y1='0' x2='27%25' y2='100%25'/%3E%3Cline x1='71%25' y1='0' x2='71%25' y2='100%25'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+  }
+
+  @media (min-width: 640px) {
+    body::after {
+      display: block;
+    }
+  }
+
+  ::selection {
+    background: var(--color-soot);
+    color: var(--color-ash);
+  }
+}
+
+@layer utilities {
+  /* Diagonal industrial warning tape. */
+  .hazard-tape {
+    background-image: repeating-linear-gradient(
+      -45deg,
+      var(--color-soot) 0 18px,
+      var(--color-hazard) 18px 36px
+    );
+  }
+}
