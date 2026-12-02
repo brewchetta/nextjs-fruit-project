@@ -2,7 +2,7 @@
 
 An online store for selling exotic fruit. Built with **Next.js 16 (App Router) + React 19 + TypeScript**.
 
-**Current state:** only the front page exists. It lists our fruit from a **Supabase (Postgres)** database (read-only for now; an admin panel with full CRUD is planned). It is styled with **Tailwind CSS v4** in a deliberate **post-Soviet brutalist** aesthetic (see "Design system" below).
+**Current state:** a public front page that lists our fruit from a **Supabase (Postgres)** database, plus an admin panel at `/admin` (Supabase Auth login + full CRUD on fruits). It is styled with **Tailwind CSS v4** in a deliberate **post-Soviet brutalist** aesthetic (see "Design system" below).
 
 @AGENTS.md
 
@@ -10,9 +10,9 @@ An online store for selling exotic fruit. Built with **Next.js 16 (App Router) +
 
 ## Commands
 
-Dev machine is Windows; use PowerShell-compatible syntax.
+Development happens on both Windows (PowerShell) and Linux (bash); the npm commands below work in either. Don't assume one shell's syntax for anything else.
 
-```powershell
+```bash
 npm run dev          # dev server at http://localhost:3000
 npm run build        # production build (also type-checks)
 npm run start        # serve the production build
@@ -29,7 +29,7 @@ src/
   app/            Routes (App Router). layout.tsx = root layout, page.tsx = front page
     admin/          Admin panel: login/, page.tsx (list), new/, [id]/edit/, actions.ts (Server Actions)
   components/     Reusable React components (FruitCard, FruitList)
-    admin/          Admin UI: LoginForm, FruitForm, DeleteFruitButton, AdminBar, controls (inputs/buttons)
+    admin/          Admin UI: LoginForm, FruitForm, DeleteFruitButton, AdminBar, PanelFallback (Suspense fallback), controls (inputs/buttons)
   lib/            Data access + helpers. The ONLY place that reads data sources
     fruits.ts       getFruits(): Promise<Fruit[]>  (cached, tag "fruits"; maps DB rows -> Fruit)
     admin-fruits.ts Admin reads (uncached) + insert/update/remove, run as the logged-in user (RLS applies)
@@ -77,7 +77,7 @@ The mood is bleak and oppressive: heavy type, hard edges, a concrete world with 
 - Keep scope tight: don't build cart, checkout, customer accounts, search, or detail pages unless asked. (Admin-only auth exists; there is no customer-facing auth.)
 - Don't commit unless asked.
 
-## Roadmap (not started)
+## Roadmap
 
 1. ~~Styling~~ (done: Tailwind, brutalist front page)
 2. Product images (add an optional `imageUrl` to `Fruit`)
